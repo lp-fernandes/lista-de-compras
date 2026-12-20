@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lista de Compras</title>
+<meta name="description" content="Lista de compras simples, com itens do dia a dia já prontos.">
+<meta name="theme-color" content="#168054">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Compras">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#f4f6f5; --card:#fff; --text:#1b2420; --muted:#6b7772; --line:#e3e8e5;
+    --brand:#168054; --brand-soft:#e3f3eb; --brand-ink:#0f5c3c;
+    --warn:#c9372c; --accent:#ffc72c;
+    --radius:14px; --tap:48px;
+    --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#101513; --card:#19211d; --text:#e8eeeb; --muted:#93a19a; --line:#26302b;
+      --brand:#2fa56f; --brand-soft:#173527; --brand-ink:#8fdcb6; }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);
+    -webkit-font-smoothing:antialiased;overscroll-behavior-y:contain}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+  /* ---------- Topo ---------- */
+  header{position:sticky;top:0;z-index:10;background:var(--bg);padding:calc(var(--safe-top) + 12px) 16px 8px}
+  .top{display:flex;align-items:center;gap:12px;max-width:640px;margin:0 auto}
+  .top h1{font-size:22px;margin:0;flex:1;letter-spacing:-.01em}
+  .top h1 small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:2px}
+  .icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
+  .icon-btn svg{width:20px;height:20px}
+  .search{max-width:640px;margin:12px auto 0;display:flex;gap:8px}
+  .search label{position:absolute;left:-9999px}
+  .search input{flex:1;height:var(--tap);border-radius:var(--radius);border:1px solid var(--line);background:var(--card);
+    color:var(--text);padding:0 14px;font-size:16px;min-width:0}
+  .search .add{height:var(--tap);padding:0 16px;border-radius:var(--radius);background:var(--brand);color:#fff;font-weight:600;white-space:nowrap}
+  .search .add[disabled]{opacity:.4}
+
+  /* ---------- Conteúdo ---------- */
+  main{max-width:640px;margin:0 auto;padding:8px 16px calc(96px + var(--safe-bottom))}
+  .view[hidden]{display:none}
+  .group{margin-top:14px}
+  .group-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 4px 6px}
+  .group-title .n{margin-left:auto;font-weight:600;text-transform:none;letter-spacing:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+
+  /* Item da lista */
+  .row{display:flex;align-items:center;gap:12px;min-height:56px;padding:4px 8px 4px 4px;border-top:1px solid var(--line);
+    transition:opacity .25s, transform .25s, background .2s}
+  .row:first-child{border-top:0}
+  .check{width:var(--tap);height:var(--tap);display:grid;place-items:center;flex:none}
+  .check span{width:26px;height:26px;border-radius:50%;border:2px solid #b9c4bf;display:grid;place-items:center;transition:.15s}
+  .check svg{width:16px;height:16px;opacity:0;transition:.15s}
+  .row .name{flex:1;min-width:0;font-size:17px;overflow-wrap:anywhere;padding:8px 0}
+  .row.done{background:var(--brand-soft)}
+  .row.done .check span{background:var(--brand);border-color:var(--brand)}
+  .row.done .check svg{opacity:1}
+  .row.done .name{text-decoration:line-through;color:var(--muted)}
+  .row.gone{opacity:0;transform:translateX(40px)}
+  .qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;flex:none}
+  .qty button{width:36px;height:36px;font-size:20px;line-height:1;color:var(--brand)}
+  .qty b{min-width:22px;text-align:center;font-size:15px}
+
+  /* Catálogo */
+  details.cat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-top:10px;overflow:hidden}
+  details.cat summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 14px;cursor:pointer;user-select:none}
+  details.cat summary::-webkit-details-marker{display:none}
+  .cat .emo{font-size:22px;width:28px;text-align:center}
+  .cat .t{flex:1;font-weight:600}
+  .badge{font-size:13px;font-weight:700;min-width:26px;height:26px;padding:0 8px;border-radius:999px;display:grid;place-items:center;
+    background:var(--brand-soft);color:var(--brand-ink)}
+  .badge.zero{background:transparent;color:var(--muted);font-weight:500}
+  .chev{width:18px;height:18px;color:var(--muted);transition:transform .2s}
+  details[open] .chev{transform:rotate(180deg)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 14px 14px}
+  .chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:15px;
+    display:inline-flex;align-items:center;gap:6px;transition:background .15s,border-color .15s}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  .chip.on::before{content:"✓"}
+  .chip .del{margin-left:2px;opacity:.6;font-size:14px}
+
+  /* Vazio */
+  .empty{text-align:center;padding:56px 24px;color:var(--muted)}
+  .empty .big{font-size:48px}
+  .empty h2{color:var(--text);font-size:19px;margin:12px 0 6px}
+  .empty p{margin:0 0 20px}
+  .btn{height:var(--tap);padding:0 22px;border-radius:var(--radius);background:var(--brand);color:#fff;font-weight:600}
+  .btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+  .done-all{display:flex;justify-content:center;margin-top:18px}
+
+  /* Barra inferior */
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);
+    padding:6px 12px calc(6px + var(--safe-bottom));display:flex;justify-content:center;gap:8px}
+  .tab{flex:1;max-width:300px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;color:var(--muted)}
+  .tab svg{width:22px;height:22px}
+  .tab[aria-selected="true"]{background:var(--brand-soft);color:var(--brand-ink)}
+  .tab .count{font-size:12px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--brand);color:#fff;display:grid;place-items:center}
+  .tab .count:empty{display:none}
+
+  /* Toast */
+  .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:#1f2a25;color:#fff;border-radius:12px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;
+    width:min(92vw,420px);box-shadow:0 8px 24px rgba(0,0,0,.18);transition:.2s;z-index:30}
+  .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .toast span{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .toast button{color:var(--accent);font-weight:700;padding:8px 10px}
+
+  /* Menu / diálogo */
+  dialog{border:0;border-radius:18px;padding:0;width:min(92vw,420px);background:var(--card);color:var(--text)}
+  dialog::backdrop{background:rgba(0,0,0,.4)}
+  .sheet{padding:20px}
+  .sheet h3{margin:0 0 6px;font-size:18px}
+  .sheet p{margin:0 0 16px;color:var(--muted);font-size:15px}
+  .menu-item{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 4px;border-top:1px solid var(--line);text-align:left}
+  .menu-item:first-of-type{border-top:0}
+  .menu-item.danger{color:var(--warn)}
+  .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  .btn.danger{background:var(--warn)}
+
+  .install{display:none;max-width:640px;margin:10px auto 0;background:var(--brand-soft);color:var(--brand-ink);border-radius:var(--radius);
+    padding:10px 12px;align-items:center;gap:10px;font-size:14px}
+  .install.show{display:flex}
+  .install span{flex:1}
+  .install .btn{height:36px;padding:0 14px;font-size:14px}
+  .install .x{padding:6px 8px;font-size:18px;color:var(--muted)}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <h1 id="title">Minha lista<small id="subtitle">Nada para comprar</small></h1>
+    <button class="icon-btn" id="menuBtn" aria-label="Mais opções" title="Mais opções">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+    </button>
+  </div>
+  <form class="search" id="searchForm" autocomplete="off">
+    <label for="q">Buscar ou adicionar item</label>
+    <input id="q" type="search" placeholder="Buscar ou adicionar item…" enterkeyhint="done">
+    <button class="add" id="addBtn" type="submit" disabled>Adicionar</button>
+  </form>
+  <div class="install" id="installBar">
+    <span id="installText">Instale o app na tela inicial para abrir mais rápido.</span>
+    <button class="btn" id="installBtn">Instalar</button>
+    <button class="x" id="installClose" aria-label="Fechar aviso">×</button>
+  </div>
+</header>
+
+<main>
+  <section class="view" id="viewList" aria-label="Lista de compras"></section>
+  <section class="view" id="viewCatalog" aria-label="Catálogo de itens" hidden></section>
+</main>
+
+<nav class="tabs" role="tablist">
+  <button class="tab" role="tab" id="tabList" aria-selected="true" data-view="list">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>
+    Lista <span class="count" id="countBadge"></span>
+  </button>
+  <button class="tab" role="tab" id="tabCatalog" aria-selected="false" data-view="catalog">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    Adicionar itens
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button id="toastUndo">Desfazer</button></div>
+
+<dialog id="menu">
+  <div class="sheet">
+    <h3>Opções</h3>
+    <button class="menu-item" id="mShare">📤 Compartilhar lista (WhatsApp etc.)</button>
+    <button class="menu-item" id="mCollapse">↕️ Abrir/fechar todas as categorias</button>
+    <button class="menu-item danger" id="mClear">🗑️ Limpar lista inteira</button>
+    <button class="menu-item" id="mClose">Fechar</button>
+  </div>
+</dialog>
+
+<dialog id="confirm">
+  <div class="sheet">
+    <h3>Limpar a lista?</h3>
+    <p id="confirmText">Todos os itens serão removidos da lista. O catálogo continua igual.</p>
+    <div class="actions">
+      <button class="btn ghost" id="cNo">Manter itens</button>
+      <button class="btn danger" id="cYes">Limpar lista</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+/* ============ Catálogo padrão (ordem = ordem dos corredores) ============ */
+const CATALOG = [
+  {id:"horti", nome:"Hortifruti", emo:"🥬", itens:["Alface","Tomate","Cebola","Alho","Batata","Cenoura","Batata-doce","Mandioca","Abobrinha","Chuchu","Pimentão","Brócolis","Couve","Repolho","Pepino","Beterraba","Cheiro-verde","Limão","Banana","Maçã","Laranja","Mamão","Melancia","Abacaxi","Uva","Manga","Abacate","Ovos","Pera","Morango","Goiaba","Maracujá","Melão","Tangerina","Caqui","Jaca","Cereja","Kiwi","Ameixa","Coco fresco","Berinjela","Couve-flor","Rúcula","Espinafre","Agrião","Vagem","Quiabo","Cogumelo","Gengibre","Coentro","Cebolinha","Salsinha"]},
+  {id:"carnes", nome:"Carnes e peixes", emo:"🥩", itens:["Carne moída","Bife","Acém","Picanha","Costela","Frango (peito)","Frango (coxa/sobrecoxa)","Frango inteiro","Linguiça","Linguiça calabresa","Carne de porco","Bacon","Peixe","Salsicha","Contra-filé","Cupim","Asa de frango","Fígado bovino","Tilápia","Camarão"]},
+  {id:"frios", nome:"Frios e laticínios", emo:"🧀", itens:["Leite","Queijo mussarela","Presunto","Queijo minas","Requeijão","Manteiga","Margarina","Iogurte","Creme de leite","Leite condensado","Peito de peru","Mortadela","Salame","Leite desnatado","Leite vegetal","Leite fermentado","Kefir","Queijo parmesão","Queijo coalho","Ricota","Cream cheese","Nata","Tofu"]},
+  {id:"padaria", nome:"Padaria", emo:"🍞", itens:["Pão francês","Pão de forma","Pão de queijo","Bisnaguinha","Bolo","Torrada","Pão integral","Baguete","Pão australiano","Croissant","Sonho","Broa de milho","Waffle"]},
+  {id:"mercearia", nome:"Mercearia", emo:"🍚", itens:["Arroz","Feijão","Açúcar","Sal","Café","Óleo","Azeite","Macarrão","Molho de tomate","Extrato de tomate","Farinha de trigo","Farinha de mandioca","Farofa pronta","Fubá","Aveia","Milho em lata","Ervilha em lata","Sardinha em lata","Atum em lata","Tempero pronto","Caldo de galinha","Vinagre","Maionese","Ketchup","Mostarda","Achocolatado","Biscoito recheado","Biscoito água e sal","Bolacha maisena","Granola","Milho para pipoca","Gelatina","Fermento em pó","Chá","Mel","Doce de leite","Geleia","Arroz integral","Arroz arbóreo","Feijão preto","Feijão branco","Lentilha","Grão-de-bico","Massa de lasanha","Cuscuz","Tapioca","Quinoa","Polvilho","Amido de milho","Farinha de rosca","Fermento biológico","Mistura para bolo","Caldo de carne","Pimenta-do-reino","Orégano","Canela","Adoçante","Açúcar mascavo","Café em grãos","Leite em pó","Cereal matinal","Azeitona","Palmito","Picles","Goiabada","Chocolate em barra"]},
+  {id:"congelados", nome:"Congelados", emo:"🧊", itens:["Pizza congelada","Lasanha congelada","Hambúrguer","Nuggets","Batata frita congelada","Pão de queijo congelado","Sorvete","Polpa de fruta","Legumes congelados","Pastel congelado","Empadão congelado","Picolé"]},
+  {id:"bebidas", nome:"Bebidas", emo:"🥤", itens:["Água mineral","Refrigerante","Suco","Suco em pó","Cerveja","Vinho","Água de coco","Energético","Leite de coco","Água com gás","Água tônica","Refrigerante zero","Guaraná","Soda","Chá gelado","Isotônico","Cachaça","Saquê"]},
+  {id:"limpeza", nome:"Limpeza", emo:"🧽", itens:["Detergente","Sabão em pó","Sabão líquido","Amaciante","Água sanitária","Desinfetante","Multiuso","Limpa-vidros","Lustra-móveis","Esponja","Palha de aço","Saco de lixo","Pano de chão","Flanela","Álcool 70","Sabão em barra","Tira-manchas","Alvejante","Desentupidor de pia","Luvas de limpeza","Pano de prato","Naftalina"]},
+  {id:"higiene", nome:"Higiene pessoal", emo:"🧴", itens:["Papel higiênico","Sabonete","Shampoo","Condicionador","Creme dental","Escova de dente","Fio dental","Desodorante","Absorvente","Aparelho de barbear","Algodão","Cotonete","Protetor solar","Hidratante","Sabonete líquido","Enxaguante bucal","Creme de barbear","Esponja de banho","Perfume","Bronzeador","Curativo","Soro fisiológico","Termômetro"]},
+  {id:"casa", nome:"Casa e utilidades", emo:"🏠", itens:["Papel toalha","Guardanapo","Papel alumínio","Filme plástico","Filtro de café","Fósforo","Lâmpada","Pilha","Vela","Inseticida","Copo descartável","Prendedor de roupa","Gás de cozinha","Vassoura","Rodo","Pá de lixo","Balde","Papel manteiga","Sacolinha","Peneira","Espátula"]},
+  {id:"bebe", nome:"Bebê", emo:"🍼", itens:["Fralda","Fralda de pano","Lenço umedecido","Pomada para assadura","Shampoo infantil","Talco infantil","Mamadeira","Chupeta","Papinha de bebê","Cereal infantil"]},
+  {id:"pet", nome:"Pet", emo:"🐾", itens:["Ração de cachorro","Ração de gato","Petisco pet","Areia de gato","Tapete higiênico","Coleira","Brinquedo pet","Shampoo pet","Osso para cachorro"]}
+];
+const CUSTOM_CAT = {id:"meus", nome:"Meus itens", emo:"⭐"};
+
+/* ============ Estado (salvo no aparelho) ============ */
+const KEY = "lista-compras-v1";
+let state = { list: [], custom: [] };   // list: {id,nome,cat,qtd,ts}
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.list)) state = {list:s.list, custom:s.custom||[]}; } catch(e){}
+// Ao atualizar o catálogo, reposiciona itens salvos na categoria certa
+for (const i of state.list){ const c = findCatalogCatEarly(i.nome); if (c) i.cat = c; }
+state.custom = state.custom.filter(n => !findCatalogCatEarly(n));
+function findCatalogCatEarly(nome){
+  const k = nome.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+  for (const c of CATALOG) if (c.itens.some(i=>i.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()===k)) return c.id;
+  return null;
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const keyOf = nome => norm(nome);
+const catById = id => CATALOG.find(c=>c.id===id) || CUSTOM_CAT;
+const inList = nome => state.list.find(i => i.id === keyOf(nome));
+function findCatalogCat(nome){
+  const k = keyOf(nome);
+  for (const c of CATALOG) if (c.itens.some(i=>keyOf(i)===k)) return c.id;
+  return "meus";
+}
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ============ Ações ============ */
+function addItem(nome, cat){
+  nome = nome.trim().replace(/\s+/g," ");
+  if (!nome) return;
+  nome = nome.charAt(0).toUpperCase() + nome.slice(1);
+  if (inList(nome)) return;
+  cat = cat || findCatalogCat(nome);
+  if (cat === "meus" && !state.custom.some(c=>keyOf(c)===keyOf(nome))) state.custom.push(nome);
+  state.list.push({id:keyOf(nome), nome, cat, qtd:1, ts:Date.now()});
+  save();
+}
+function removeItem(id){ state.list = state.list.filter(i=>i.id!==id); save(); }
+
+let lastRemoved = null, toastTimer;
+function markBought(id, rowEl){
+  const idx = state.list.findIndex(i=>i.id===id);
+  if (idx<0) return;
+  const item = state.list[idx];
+  rowEl.classList.add("done");
+  if (navigator.vibrate) try{navigator.vibrate(15)}catch(e){}
+  setTimeout(()=>{ rowEl.classList.add("gone"); }, 350);
+  setTimeout(()=>{
+    removeItem(id);
+    lastRemoved = {item, idx};
+    render();
+    showToast(`Comprado: ${item.nome}`, true);
+  }, 600);
+}
+function showToast(msg, undo=false){
+  const t = document.getElementById("toast");
+  document.getElementById("toastUndo").style.display = undo ? "" : "none";
+  document.getElementById("toastText").textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 4000);
+}
+document.getElementById("toastUndo").onclick = () => {
+  if (!lastRemoved) return;
+  state.list.splice(Math.min(lastRemoved.idx, state.list.length), 0, lastRemoved.item);
+  lastRemoved = null; save(); render();
+  document.getElementById("toast").classList.remove("show");
+};
+
+/* ============ Renderização ============ */
+let view = "list", query = "";
+const openCats = new Set();
+
+function renderHeader(){
+  const n = state.list.length;
+  document.getElementById("subtitle").textContent = n ? `${n} ${n===1?"item":"itens"} para comprar` : "Nada para comprar";
+  document.getElementById("countBadge").textContent = n || "";
+  document.getElementById("title").firstChild.nodeValue = view==="list" ? "Minha lista" : "Adicionar itens";
+  const q = document.getElementById("q").value.trim();
+  const btn = document.getElementById("addBtn");
+  btn.disabled = !q || !!inList(q);
+}
+
+function renderList(){
+  const el = document.getElementById("viewList");
+  const q = norm(query);
+  let items = state.list.filter(i => !q || norm(i.nome).includes(q));
+  if (!state.list.length){
+    el.innerHTML = `<div class="empty"><div class="big">🛒</div><h2>Sua lista está vazia</h2>
+      <p>Escolha os itens no catálogo ou digite acima para adicionar.</p>
+      <button class="btn" data-go="catalog">Escolher itens</button></div>`;
+    return;
+  }
+  if (!items.length){
+    el.innerHTML = `<div class="empty"><h2>Nenhum item com “${esc(query)}” na lista</h2>
+      <p>Toque em <b>Adicionar</b> para incluir.</p></div>`;
+    return;
+  }
+  const order = [...CATALOG.map(c=>c.id), "meus"];
+  let html = "";
+  for (const cid of order){
+    const g = items.filter(i=>i.cat===cid).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+    if (!g.length) continue;
+    const c = catById(cid);
+    html += `<div class="group"><div class="group-title"><span>${c.emo}</span>${c.nome}<span class="n">${g.length}</span></div><div class="card">`;
+    for (const i of g){
+      html += `<div class="row" data-id="${esc(i.id)}">
+        <button class="check" data-act="buy" aria-label="Marcar ${esc(i.nome)} como comprado"><span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span></button>
+        <div class="name" data-act="buy">${esc(i.nome)}</div>
+        <div class="qty"><button data-act="minus" aria-label="Diminuir quantidade">−</button><b>${i.qtd}</b><button data-act="plus" aria-label="Aumentar quantidade">+</button></div>
+      </div>`;
+    }
+    html += `</div></div>`;
+  }
+  el.innerHTML = html;
+}
+
+function renderCatalog(){
+  const el = document.getElementById("viewCatalog");
+  const q = norm(query);
+  const cats = [...CATALOG];
+  if (state.custom.length) cats.unshift({...CUSTOM_CAT, itens: state.custom, custom:true});
+  let html = "", total = 0;
+  for (const c of cats){
+    const itens = c.itens.filter(i => !q || norm(i).includes(q));
+    if (!itens.length) continue;
+    total += itens.length;
+    const sel = c.itens.filter(i=>inList(i)).length;
+    const open = q || openCats.has(c.id);
+    html += `<details class="cat" data-cat="${c.id}" ${open?"open":""}>
+      <summary><span class="emo">${c.emo}</span><span class="t">${c.nome}</span>
+      <span class="badge ${sel?"":"zero"}">${sel?sel:c.itens.length}</span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="chips">`;
+    for (const i of itens){
+      const on = !!inList(i);
+      html += `<button class="chip ${on?"on":""}" data-item="${esc(i)}" data-cat="${c.id}" aria-pressed="${on}">${esc(i)}${c.custom?`<span class="del" data-del="${esc(i)}" aria-label="Apagar ${esc(i)} do catálogo">✕</span>`:""}</button>`;
+    }
+    html += `</div></details>`;
+  }
+  if (!total){
+    html = `<div class="empty"><h2>“${esc(query)}” não está no catálogo</h2>
+      <p>Toque em <b>Adicionar</b> para incluir na lista. Ele fica salvo em “Meus itens”.</p></div>`;
+  }
+  if (state.list.length) html += `<div class="done-all"><button class="btn" data-go="list">Ver minha lista (${state.list.length})</button></div>`;
+  el.innerHTML = html;
+}
+
+function render(){
+  renderHeader();
+  if (view==="list") renderList(); else renderCatalog();
+}
+
+function setView(v){
+  view = v;
+  document.getElementById("viewList").hidden = v!=="list";
+  document.getElementById("viewCatalog").hidden = v!=="catalog";
+  document.getElementById("tabList").setAttribute("aria-selected", v==="list");
+  document.getElementById("tabCatalog").setAttribute("aria-selected", v==="catalog");
+  render();
+  window.scrollTo({top:0});
+}
+
+/* ============ Eventos ============ */
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => setView(t.dataset.view));
+
+document.addEventListener("click", e => {
+  const go = e.target.closest("[data-go]");
+  if (go){ setView(go.dataset.go); return; }
+
+  const del = e.target.closest("[data-del]");
+  if (del){
+    e.stopPropagation();
+    const nome = del.dataset.del;
+    state.custom = state.custom.filter(c=>keyOf(c)!==keyOf(nome));
+    removeItem(keyOf(nome)); render(); return;
+  }
+
+  const chip = e.target.closest(".chip");
+  if (chip){
+    const nome = chip.dataset.item;
+    const it = inList(nome);
+    if (it) removeItem(it.id); else addItem(nome, chip.dataset.cat);
+    if (navigator.vibrate) try{navigator.vibrate(8)}catch(e){}
+    render(); return;
+  }
+
+  const row = e.target.closest(".row");
+  const act = e.target.closest("[data-act]");
+  if (row && act){
+    const id = row.dataset.id, it = state.list.find(i=>i.id===id);
+    if (!it) return;
+    if (act.dataset.act==="buy" && !row.classList.contains("done")) markBought(id, row);
+    if (act.dataset.act==="plus"){ it.qtd = Math.min(99, it.qtd+1); save(); render(); }
+    if (act.dataset.act==="minus"){ it.qtd = Math.max(1, it.qtd-1); save(); render(); }
+  }
+});
+
+document.getElementById("viewCatalog").addEventListener("toggle", e => {
+  const d = e.target; if (!d.matches || !d.matches("details.cat") || query) return;
+  d.open ? openCats.add(d.dataset.cat) : openCats.delete(d.dataset.cat);
+}, true);
+
+const qEl = document.getElementById("q");
+qEl.addEventListener("input", () => { query = qEl.value; render(); });
+document.getElementById("searchForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = qEl.value.trim();
+  if (!v || inList(v)) return;
+  addItem(v);
+  showToast(`Adicionado: ${v.charAt(0).toUpperCase()+v.slice(1)}`);
+  qEl.value = ""; query = ""; render();
+});
+
+/* Menu */
+const menu = document.getElementById("menu"), confirmDlg = document.getElementById("confirm");
+document.getElementById("menuBtn").onclick = () => menu.showModal();
+document.getElementById("mClose").onclick = () => menu.close();
+menu.addEventListener("click", e => { if (e.target===menu) menu.close(); });
+document.getElementById("mClear").onclick = () => {
+  menu.close();
+  if (!state.list.length){ showToast("A lista já está vazia"); return; }
+  document.getElementById("confirmText").textContent = `Os ${state.list.length} itens serão removidos da lista. O catálogo continua igual.`;
+  confirmDlg.showModal();
+};
+document.getElementById("cNo").onclick = () => confirmDlg.close();
+document.getElementById("cYes").onclick = () => { state.list = []; save(); confirmDlg.close(); render(); };
+document.getElementById("mCollapse").onclick = () => {
+  menu.close();
+  const all = [...CATALOG.map(c=>c.id), "meus"];
+  if (openCats.size) openCats.clear(); else all.forEach(id=>openCats.add(id));
+  setView("catalog");
+};
+document.getElementById("mShare").onclick = async () => {
+  menu.close();
+  if (!state.list.length){ showToast("A lista está vazia"); return; }
+  const order = [...CATALOG.map(c=>c.id), "meus"];
+  let txt = "🛒 *Lista de compras*\n";
+  for (const cid of order){
+    const g = state.list.filter(i=>i.cat===cid);
+    if (!g.length) continue;
+    txt += `\n${catById(cid).emo} *${catById(cid).nome}*\n` + g.map(i=>`• ${i.nome}${i.qtd>1?` (${i.qtd})`:""}`).join("\n") + "\n";
+  }
+  try {
+    if (navigator.share) await navigator.share({text: txt});
+    else { await navigator.clipboard.writeText(txt); showToast("Lista copiada. É só colar no WhatsApp."); }
+  } catch(e){}
+};
+
+/* ============ Instalação (PWA) ============ */
+let deferred = null;
+const bar = document.getElementById("installBar");
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+let dismissed = false; try{ dismissed = localStorage.getItem(KEY+"-noinstall")==="1"; }catch(e){}
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); deferred = e;
+  if (!dismissed && !standalone) bar.classList.add("show");
+});
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+if (isIOS && !standalone && !dismissed){
+  document.getElementById("installText").innerHTML = "Para instalar: toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.";
+  document.getElementById("installBtn").style.display = "none";
+  bar.classList.add("show");
+}
+document.getElementById("installBtn").onclick = async () => {
+  if (!deferred) return;
+  deferred.prompt(); await deferred.userChoice; deferred = null; bar.classList.remove("show");
+};
+document.getElementById("installClose").onclick = () => {
+  bar.classList.remove("show"); try{ localStorage.setItem(KEY+"-noinstall","1"); }catch(e){}
+};
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+
+setView("list");
+</script>
+</body>
+</html>
