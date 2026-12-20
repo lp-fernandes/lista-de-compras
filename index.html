@@ -101,7 +101,7 @@
   /* Barra inferior */
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);
     padding:6px 12px calc(6px + var(--safe-bottom));display:flex;justify-content:center;gap:8px}
-  .tab{flex:1;max-width:300px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;color:var(--muted)}
+  .tab{flex:1;max-width:220px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;color:var(--muted)}
   .tab svg{width:22px;height:22px}
   .tab[aria-selected="true"]{background:var(--brand-soft);color:var(--brand-ink)}
   .tab .count{font-size:12px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--brand);color:#fff;display:grid;place-items:center}
@@ -134,6 +134,40 @@
   .install .btn{height:36px;padding:0 14px;font-size:14px}
   .install .x{padding:6px 8px;font-size:18px;color:var(--muted)}
 
+  /* Lista do mês */
+  .toolbar{display:flex;align-items:center;gap:8px;margin-top:12px}
+  .toolbar .info{flex:1;font-size:14px;color:var(--muted)}
+  .toolbar .info b{color:var(--text)}
+  .btn.sm{height:38px;padding:0 14px;font-size:14px;border-radius:12px}
+  .progress{height:6px;border-radius:99px;background:var(--line);margin-top:10px;overflow:hidden}
+  .progress i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .3s}
+  .sec{margin-top:18px}
+  .sec-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin:0 4px 4px}
+  .sec-title .badge{margin-left:auto}
+  details.sec > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin:0 4px 4px;min-height:40px}
+  details.sec > summary::-webkit-details-marker{display:none}
+  details.sec > summary .badge{margin-left:auto}
+  .prow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:4px 14px 4px 4px;border-top:1px solid var(--line);text-align:left;transition:background .2s}
+  .prow:first-child{border-top:0}
+  .prow .box{width:var(--tap);height:var(--tap);display:grid;place-items:center;flex:none}
+  .prow .box span{width:24px;height:24px;border-radius:7px;border:2px solid #b9c4bf;display:grid;place-items:center;transition:.15s}
+  .prow .box svg{width:15px;height:15px;opacity:0}
+  .prow .name{flex:1;font-size:16px}
+  .prow .tag{font-size:12px;font-weight:600;color:var(--brand-ink);background:var(--brand-soft);padding:3px 8px;border-radius:99px}
+  .prow.on{background:var(--brand-soft)}
+  .prow.on .box span{background:var(--brand);border-color:var(--brand)}
+  .prow.on .box svg{opacity:1}
+  .prow.on .name{font-weight:600}
+  .have .prow .name{color:var(--muted)}
+  .prow.flash{animation:flash .8s}
+  @keyframes flash{0%{background:var(--accent)}100%{}}
+  .hint{background:var(--brand-soft);color:var(--brand-ink);border-radius:var(--radius);padding:12px 14px;margin-top:12px;font-size:14px;display:flex;align-items:center;gap:10px}
+  .hint span{flex:1}
+  .chip.pd.on{background:var(--accent);border-color:var(--accent);color:#3a2a00}
+  .chip.pd.on::before{content:"★"}
+  .empty .stack{display:flex;flex-direction:column;gap:10px;align-items:center}
+  .tab{font-size:15px}
+
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -160,6 +194,7 @@
 
 <main>
   <section class="view" id="viewList" aria-label="Lista de compras"></section>
+  <section class="view" id="viewPadrao" aria-label="Lista do mês" hidden></section>
   <section class="view" id="viewCatalog" aria-label="Catálogo de itens" hidden></section>
 </main>
 
@@ -168,9 +203,13 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>
     Lista <span class="count" id="countBadge"></span>
   </button>
+  <button class="tab" role="tab" id="tabPadrao" aria-selected="false" data-view="padrao">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+    Do mês
+  </button>
   <button class="tab" role="tab" id="tabCatalog" aria-selected="false" data-view="catalog">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-    Adicionar itens
+    Catálogo
   </button>
 </nav>
 
@@ -215,14 +254,17 @@ const CATALOG = [
   {id:"pet", nome:"Pet", emo:"🐾", itens:["Ração de cachorro","Ração de gato","Petisco pet","Areia de gato","Tapete higiênico","Coleira","Brinquedo pet","Shampoo pet","Osso para cachorro"]}
 ];
 const CUSTOM_CAT = {id:"meus", nome:"Meus itens", emo:"⭐"};
+/* Sugestão inicial para a lista do mês (compra mensal típica) */
+const SUGESTAO_MES = ["Arroz","Feijão","Açúcar","Café","Óleo","Sal","Macarrão","Molho de tomate","Farinha de trigo","Farinha de mandioca","Tempero pronto","Achocolatado","Biscoito água e sal","Leite","Margarina","Ovos","Alho","Cebola","Batata","Papel higiênico","Creme dental","Sabonete","Shampoo","Desodorante","Detergente","Sabão em pó","Amaciante","Água sanitária","Desinfetante","Esponja","Saco de lixo","Papel toalha"];
 
 /* ============ Estado (salvo no aparelho) ============ */
 const KEY = "lista-compras-v1";
-let state = { list: [], custom: [] };   // list: {id,nome,cat,qtd,ts}
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.list)) state = {list:s.list, custom:s.custom||[]}; } catch(e){}
+let state = { list: [], custom: [], padrao: [] };   // list: {id,nome,cat,qtd,ts} · padrao: nomes da lista do mês
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.list)) state = {list:s.list, custom:s.custom||[], padrao:s.padrao||[]}; } catch(e){}
 // Ao atualizar o catálogo, reposiciona itens salvos na categoria certa
 for (const i of state.list){ const c = findCatalogCatEarly(i.nome); if (c) i.cat = c; }
 state.custom = state.custom.filter(n => !findCatalogCatEarly(n));
+for (const n of state.padrao) if (!findCatalogCatEarly(n) && !state.custom.includes(n)) state.custom.push(n);
 function findCatalogCatEarly(nome){
   const k = nome.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
   for (const c of CATALOG) if (c.itens.some(i=>i.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()===k)) return c.id;
@@ -292,10 +334,10 @@ function renderHeader(){
   const n = state.list.length;
   document.getElementById("subtitle").textContent = n ? `${n} ${n===1?"item":"itens"} para comprar` : "Nada para comprar";
   document.getElementById("countBadge").textContent = n || "";
-  document.getElementById("title").firstChild.nodeValue = view==="list" ? "Minha lista" : "Adicionar itens";
+  document.getElementById("title").firstChild.nodeValue = view==="list" ? "Minha lista" : view==="padrao" ? (padraoEdit ? "Editar lista do mês" : "Lista do mês") : "Catálogo";
   const q = document.getElementById("q").value.trim();
   const btn = document.getElementById("addBtn");
-  btn.disabled = !q || !!inList(q);
+  btn.disabled = !q || (view==="padrao" ? inPadrao(q) : !!inList(q));
 }
 
 function renderList(){
@@ -333,9 +375,71 @@ function renderList(){
   el.innerHTML = html;
 }
 
-function renderCatalog(){
-  const el = document.getElementById("viewCatalog");
+/* ---------- Lista do mês ---------- */
+const inPadrao = nome => state.padrao.some(n => keyOf(n)===keyOf(nome));
+const ORDER = () => [...CATALOG.map(c=>c.id), "meus"];
+function addPadrao(nome){
+  nome = nome.trim().replace(/\s+/g," "); if (!nome) return false;
+  nome = nome.charAt(0).toUpperCase()+nome.slice(1);
+  if (inPadrao(nome)) return false;
+  // usa o nome como está no catálogo, se existir
+  for (const c of CATALOG){ const f = c.itens.find(i=>keyOf(i)===keyOf(nome)); if (f){ nome=f; break; } }
+  if (findCatalogCat(nome)==="meus" && !state.custom.some(c=>keyOf(c)===keyOf(nome))) state.custom.push(nome);
+  state.padrao.push(nome); save(); return true;
+}
+function removePadrao(nome){ state.padrao = state.padrao.filter(n=>keyOf(n)!==keyOf(nome)); save(); }
+function groupBySector(names){
+  const out=[];
+  for (const cid of ORDER()){
+    const g = names.filter(n=>findCatalogCat(n)===cid).sort((a,b)=>a.localeCompare(b,"pt-BR"));
+    if (g.length) out.push({c:catById(cid), itens:g});
+  }
+  return out;
+}
+let padraoEdit = false, haveOpen = true, flashId = null;
+function prowHtml(n, on){
+  const it = inList(n);
+  return `<button class="prow ${on?"on":""} ${flashId===keyOf(n)?"flash":""}" data-pmark="${esc(n)}" aria-pressed="${on}">
+    <span class="box"><span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span></span>
+    <span class="name">${esc(n)}</span>${on && it && it.qtd>1?`<span class="tag">${it.qtd} un.</span>`:""}</button>`;
+}
+function sectorBlocks(names, on){
+  return groupBySector(names).map(g=>`<div class="group"><div class="group-title"><span>${g.c.emo}</span>${g.c.nome}<span class="n">${g.itens.length}</span></div>
+    <div class="card">${g.itens.map(n=>prowHtml(n,on)).join("")}</div></div>`).join("");
+}
+function renderPadrao(){
+  const el = document.getElementById("viewPadrao");
+  if (padraoEdit){ renderCatalog("padrao"); return; }
+  if (!state.padrao.length){
+    el.innerHTML = `<div class="empty"><div class="big">🗓️</div><h2>Monte sua lista do mês</h2>
+      <p>Guarde aqui os itens que você compra todo mês. Depois é só marcar o que está faltando e eles sobem para o topo, separados por setor.</p>
+      <div class="stack"><button class="btn" data-pact="suggest">Começar com sugestão (${SUGESTAO_MES.length} itens)</button>
+      <button class="btn ghost" data-pact="edit">Escolher os itens eu mesmo</button></div></div>`;
+    return;
+  }
   const q = norm(query);
+  const vis = state.padrao.filter(n=>!q || norm(n).includes(q));
+  const need = vis.filter(n=>inList(n)), have = vis.filter(n=>!inList(n));
+  const totalNeed = state.padrao.filter(n=>inList(n)).length, total = state.padrao.length;
+  let html = `<div class="toolbar"><div class="info"><b>${totalNeed}</b> de ${total} itens para comprar</div>
+    <button class="btn ghost sm" data-pact="edit">Editar itens</button>
+    <button class="btn ghost sm" data-pact="${totalNeed===total?"none":"all"}">${totalNeed===total?"Desmarcar":"Marcar"} todos</button></div>
+    <div class="progress"><i style="width:${total?Math.round(totalNeed/total*100):0}%"></i></div>`;
+  if (!vis.length) html += `<div class="empty"><h2>“${esc(query)}” não está na lista do mês</h2><p>Toque em <b>Adicionar</b> para incluir.</p></div>`;
+  if (need.length) html += `<div class="sec"><div class="sec-title">🛒 Preciso comprar<span class="badge">${need.length}</span></div>${sectorBlocks(need,true)}</div>`;
+  else if (vis.length) html += `<div class="hint"><span>Marque abaixo o que está faltando em casa. Os itens marcados sobem para cá e entram na sua lista de compras.</span></div>`;
+  if (have.length) html += `<details class="sec have" id="haveSec" ${haveOpen||q?"open":""}><summary>✅ Tenho em casa<span class="badge zero">${have.length}</span>
+    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary>${sectorBlocks(have,false)}</details>`;
+  if (totalNeed) html += `<div class="done-all"><button class="btn" data-go="list">Ver lista de compras (${state.list.length})</button></div>`;
+  el.innerHTML = html;
+  flashId = null;
+}
+
+function renderCatalog(mode){
+  const pd = mode==="padrao";
+  const el = document.getElementById(pd ? "viewPadrao" : "viewCatalog");
+  const q = norm(query);
+  const has = pd ? inPadrao : (n => !!inList(n));
   const cats = [...CATALOG];
   if (state.custom.length) cats.unshift({...CUSTOM_CAT, itens: state.custom, custom:true});
   let html = "", total = 0;
@@ -343,7 +447,7 @@ function renderCatalog(){
     const itens = c.itens.filter(i => !q || norm(i).includes(q));
     if (!itens.length) continue;
     total += itens.length;
-    const sel = c.itens.filter(i=>inList(i)).length;
+    const sel = c.itens.filter(has).length;
     const open = q || openCats.has(c.id);
     html += `<details class="cat" data-cat="${c.id}" ${open?"open":""}>
       <summary><span class="emo">${c.emo}</span><span class="t">${c.nome}</span>
@@ -351,8 +455,8 @@ function renderCatalog(){
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary>
       <div class="chips">`;
     for (const i of itens){
-      const on = !!inList(i);
-      html += `<button class="chip ${on?"on":""}" data-item="${esc(i)}" data-cat="${c.id}" aria-pressed="${on}">${esc(i)}${c.custom?`<span class="del" data-del="${esc(i)}" aria-label="Apagar ${esc(i)} do catálogo">✕</span>`:""}</button>`;
+      const on = has(i);
+      html += `<button class="chip ${pd?"pd":""} ${on?"on":""}" data-item="${esc(i)}" data-cat="${c.id}" ${pd?'data-mode="padrao"':""} aria-pressed="${on}">${esc(i)}${c.custom?`<span class="del" data-del="${esc(i)}" aria-label="Apagar ${esc(i)} do catálogo">✕</span>`:""}</button>`;
     }
     html += `</div></details>`;
   }
@@ -360,19 +464,23 @@ function renderCatalog(){
     html = `<div class="empty"><h2>“${esc(query)}” não está no catálogo</h2>
       <p>Toque em <b>Adicionar</b> para incluir na lista. Ele fica salvo em “Meus itens”.</p></div>`;
   }
-  if (state.list.length) html += `<div class="done-all"><button class="btn" data-go="list">Ver minha lista (${state.list.length})</button></div>`;
+  if (pd) html = `<div class="hint"><span>Toque nos itens que você compra todo mês (<b>${state.padrao.length}</b> escolhidos).</span><button class="btn sm" data-pact="done">Concluir</button></div>` + html;
+  else if (state.list.length) html += `<div class="done-all"><button class="btn" data-go="list">Ver minha lista (${state.list.length})</button></div>`;
   el.innerHTML = html;
 }
 
 function render(){
   renderHeader();
-  if (view==="list") renderList(); else renderCatalog();
+  if (view==="list") renderList(); else if (view==="padrao") renderPadrao(); else renderCatalog();
 }
 
 function setView(v){
   view = v;
   document.getElementById("viewList").hidden = v!=="list";
   document.getElementById("viewCatalog").hidden = v!=="catalog";
+  document.getElementById("viewPadrao").hidden = v!=="padrao";
+  document.getElementById("tabPadrao").setAttribute("aria-selected", v==="padrao");
+  if (v!=="padrao") padraoEdit = false;
   document.getElementById("tabList").setAttribute("aria-selected", v==="list");
   document.getElementById("tabCatalog").setAttribute("aria-selected", v==="catalog");
   render();
@@ -391,10 +499,35 @@ document.addEventListener("click", e => {
     e.stopPropagation();
     const nome = del.dataset.del;
     state.custom = state.custom.filter(c=>keyOf(c)!==keyOf(nome));
+    removePadrao(nome);
     removeItem(keyOf(nome)); render(); return;
   }
 
+  const pact = e.target.closest("[data-pact]");
+  if (pact){
+    const a = pact.dataset.pact;
+    if (a==="suggest"){ SUGESTAO_MES.forEach(addPadrao); showToast("Lista do mês criada. Marque o que está faltando."); }
+    if (a==="edit"){ padraoEdit = true; window.scrollTo({top:0}); }
+    if (a==="done"){ padraoEdit = false; qEl.value=""; query=""; window.scrollTo({top:0}); }
+    if (a==="all"){ state.padrao.forEach(n=>{ if(!inList(n)) addItem(n); }); }
+    if (a==="none"){ state.padrao.forEach(n=>{ const it=inList(n); if(it) removeItem(it.id); }); }
+    render(); return;
+  }
+  const pm = e.target.closest("[data-pmark]");
+  if (pm){
+    const n = pm.dataset.pmark, it = inList(n);
+    if (it) removeItem(it.id); else addItem(n);
+    flashId = keyOf(n);
+    if (navigator.vibrate) try{navigator.vibrate(8)}catch(e){}
+    render(); return;
+  }
+
   const chip = e.target.closest(".chip");
+  if (chip && chip.dataset.mode==="padrao"){
+    const nome = chip.dataset.item;
+    if (inPadrao(nome)) removePadrao(nome); else addPadrao(nome);
+    render(); return;
+  }
   if (chip){
     const nome = chip.dataset.item;
     const it = inList(nome);
@@ -414,6 +547,10 @@ document.addEventListener("click", e => {
   }
 });
 
+document.getElementById("viewPadrao").addEventListener("toggle", e => {
+  if (e.target.id==="haveSec" && !query) haveOpen = e.target.open;
+  if (e.target.matches && e.target.matches("details.cat") && !query) e.target.open ? openCats.add(e.target.dataset.cat) : openCats.delete(e.target.dataset.cat);
+}, true);
 document.getElementById("viewCatalog").addEventListener("toggle", e => {
   const d = e.target; if (!d.matches || !d.matches("details.cat") || query) return;
   d.open ? openCats.add(d.dataset.cat) : openCats.delete(d.dataset.cat);
@@ -424,7 +561,13 @@ qEl.addEventListener("input", () => { query = qEl.value; render(); });
 document.getElementById("searchForm").addEventListener("submit", e => {
   e.preventDefault();
   const v = qEl.value.trim();
-  if (!v || inList(v)) return;
+  if (!v) return;
+  if (view==="padrao"){
+    if (!addPadrao(v)) return;
+    showToast(`Na lista do mês: ${v.charAt(0).toUpperCase()+v.slice(1)}`);
+    qEl.value = ""; query = ""; render(); return;
+  }
+  if (inList(v)) return;
   addItem(v);
   showToast(`Adicionado: ${v.charAt(0).toUpperCase()+v.slice(1)}`);
   qEl.value = ""; query = ""; render();

@@ -7,6 +7,7 @@ Web app (PWA) de lista de compras simples, com cerca de 290 itens do dia a dia j
 ## Como usar
 - **Adicionar itens:** toque nos itens do catálogo para colocar na lista, ou digite um item novo na busca.
 - **Minha lista:** toque no círculo quando comprar — o item some (com opção de desfazer).
+- **Do mês:** monte a lista do que você compra todo mês (ou comece pela sugestão). Marque o que está faltando: os itens sobem para o topo em "Preciso comprar", na ordem dos setores, e entram na lista de compras. Quando você compra, eles voltam para "Tenho em casa".
 - **Menu ⋮:** compartilhar a lista no WhatsApp, abrir/fechar categorias, limpar lista.
 
 ## Instalar no celular
