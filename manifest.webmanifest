@@ -9,7 +9,7 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F5F7F4",
+  "background_color": "#FFFFFF",
   "theme_color": "#0E6B47",
   "categories": ["shopping", "lifestyle", "productivity"],
   "icons": [

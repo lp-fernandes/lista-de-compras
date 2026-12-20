@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lista de Compras</title>
 <meta name="description" content="Lista de compras simples, com os itens do dia a dia já cadastrados por setor.">
-<meta name="theme-color" content="#F5F7F4" id="metaTheme">
+<meta name="theme-color" content="#FFFFFF" id="metaTheme">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,9 +29,9 @@
   @font-face{font-family:"Instrument Sans";src:url(fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
 
   :root{
-    --bg:#F5F7F4; --surface:#FFFFFF; --sunken:#EDF1EC; --ink:#15241D; --ink-2:#3B4A42; --muted:#66746C; --line:#E1E7E1; --line-2:#CFD8D1;
+    --bg:#FFFFFF; --surface:#FFFFFF; --sunken:#F1F6F2; --ink:#15241D; --ink-2:#3B4A42; --muted:#66746C; --line:#E3EAE5; --line-2:#CCD7D0;
     --brand:#0E6B47; --brand-ink:#0B5638; --brand-soft:#E3F0E8; --on-brand:#FFFFFF;
-    --tag:#FFD84D; --tag-ink:#3A2C00; --tag-soft:#FFF4C7;
+    --tag:#FF8A2B; --tag-ink:#3B1700; --tag-soft:#FFEEDF;
     --danger:#B42318;
     --r-lg:18px; --r-md:14px; --r-sm:10px; --tap:48px;
     --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
@@ -42,7 +42,7 @@
   [data-theme="dark"]{
     --bg:#0E1512; --surface:#16201B; --sunken:#1C2822; --ink:#E8EFEA; --ink-2:#C3CEC7; --muted:#8D9C94; --line:#24312A; --line-2:#33423A;
     --brand:#45BD85; --brand-ink:#7DDCAE; --brand-soft:#173626; --on-brand:#06120C;
-    --tag:#F2C94C; --tag-ink:#2B2000; --tag-soft:#2C2816;
+    --tag:#FF9645; --tag-ink:#2A1000; --tag-soft:#33231A;
     --danger:#F97066;
     color-scheme:dark;
   }
@@ -101,6 +101,7 @@
   main{padding:4px 18px calc(104px + var(--safe-bottom))}
   .view[hidden]{display:none}
   .group{margin-top:20px}
+  .view > .group:first-child, .view > div:first-child{}
   .group-title{display:flex;align-items:center;gap:10px;margin:0 2px 8px;font:600 15px/1.2 var(--f-text);color:var(--ink-2)}
   .group-title .n{margin-left:auto;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
   .ico{width:30px;height:30px;border-radius:9px;background:var(--brand-soft);color:var(--brand-ink);display:grid;place-items:center;flex:none}
@@ -737,7 +738,7 @@ const MOON = svgI('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>
 function applyTheme(){
   const dark = themePref==="dark" || (themePref==="auto" && mqDark.matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.getElementById("metaTheme").setAttribute("content", dark ? "#0E1512" : "#F5F7F4");
+  document.getElementById("metaTheme").setAttribute("content", dark ? "#0E1512" : "#FFFFFF");
   const b = document.getElementById("themeBtn");
   b.innerHTML = dark ? SUN : MOON;
   b.setAttribute("aria-label", dark ? "Usar tema claro" : "Usar tema escuro");
