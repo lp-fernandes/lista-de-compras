@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+<rect x="-10" y="-10" width="120" height="120" fill="rgb(5.490196%, 41.960784%, 27.843137%)" fill-opacity="1"/>
+<path fill-rule="nonzero" fill="rgb(100%, 84.705882%, 30.196078%)" fill-opacity="1" d="M 24.507812 39.457031 L 70.183594 19.121094 C 73.71875 17.546875 77.855469 19.136719 79.425781 22.667969 L 90.003906 46.421875 C 91.574219 49.953125 89.988281 54.089844 86.453125 55.660156 L 40.777344 76 L 15.285156 65.457031 Z M 24.507812 39.457031 "/>
+<path fill-rule="nonzero" fill="rgb(5.490196%, 41.960784%, 27.843137%)" fill-opacity="1" d="M 30.449219 58.703125 C 32.402344 63.089844 25.824219 66.019531 23.871094 61.632812 C 21.921875 57.246094 28.496094 54.320312 30.449219 58.703125 "/>
+<path fill="none" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round" stroke="rgb(4.313725%, 23.921569%, 16.078431%)" stroke-opacity="1" stroke-miterlimit="10" d="M -8.00087 1.000193 L 0.998883 10.001419 L 19.998697 -8.999296 " transform="matrix(0.913545, -0.406737, 0.406737, 0.913545, 50, 50)"/>
+</svg>
